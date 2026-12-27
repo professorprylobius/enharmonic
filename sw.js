@@ -1,6 +1,6 @@
 // Stores the whole app on first load and serves it from the device afterwards.
 // Change VERSION whenever any file changes, so installed copies update.
-const VERSION = 'enharmonic-d954df5d57';
+const VERSION = 'enharmonic-85410a37a9';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/theory.js', 'js/grade.js', 'js/keys.js', 'js/questions.js', 'js/stats.js', 'js/ear.js', 'js/audio.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
