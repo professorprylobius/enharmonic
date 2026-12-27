@@ -139,8 +139,8 @@ function toggle(cat, box) {
   settings.on = box.checked ? [...settings.on, cat.id] : settings.on.filter(x => x !== cat.id);
   saveSettings();
   if (box.checked) cue[side] = cat.id; else if (cue[side] === cat.id) cue[side] = null;
-  const s = sides[side];                        // drop an unanswered question from a category just switched off
-  if (s && !s.result && !settings.on.includes(s.q.cat)) { audio.stop(); next(side); render(); }
+  const s = sides[side];                        // drop an unanswered question the ticked categories no longer ask
+  if (s && !s.result && !getPools(side)[s.q.cat]?.some(q => q.id === s.q.id)) { audio.stop(); next(side); render(); }
 }
 function renderHeader() {
   document.body.dataset.mode = mode;

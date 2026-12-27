@@ -64,6 +64,7 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
 export function pool(cat, on) {
   const out = [], c = byId[cat];
+  const minorOn = on.includes('minor');         // degrees and diatonic chords use minor keys only when Minor is ticked
   const eachRoot = (def, fn) => practicalRoots(def).forEach(fn);
   if (cat === 'sharps' || cat === 'flats') {
     for (const r of MAJOR_KEYS) {
@@ -84,7 +85,7 @@ export function pool(cat, on) {
         prompt: `${noteName(m)} Minor`, task: 'Name its relative major', from: m, tok: 'b3', dir: 1 });
     }
   } else if (cat === 'degrees') {
-    const want = { major: [2, 3, 4, 5, 6, 7], natural: [2, 3, 4, 5, 6, 7], harmonic: [6, 7] };
+    const want = { major: [2, 3, 4, 5, 6, 7], ...(minorOn && { natural: [2, 3, 4, 5, 6, 7], harmonic: [6, 7] }) };
     for (const [id, ds] of Object.entries(want)) eachRoot(SCALES[id], r => ds.forEach(d => out.push({
       id: `deg:${id}:${noteId(r)}:${d}`, cat, type: 'deg:' + id, typeLabel: `Degrees of ${SCALES[id].short.toLowerCase()} scales`, rootKey: noteId(r), kind: 'note',
       prompt: `${d} of ${noteName(r)} ${SCALES[id].short}`, task: 'Name the note', from: r, tok: SCALES[id].toks[d - 1], dir: 1 })));
@@ -104,7 +105,7 @@ export function pool(cat, on) {
       if (Math.abs(lo.a) < 2) out.push({ ...base, id: `iv:down:${t}:${noteId(r)}`, kind: 'note', prompt: `${ivLabel(t)} below ${noteName(r)}`, task: 'Name the note', from: r, tok: t, dir: -1 });
     }
   } else if (cat === 'diatonic') {
-    for (const id of ['major', 'natural', 'harmonic']) eachRoot(SCALES[id], r => [3, 4].forEach(size => diatonic(r, id, size).forEach((ch, i) => {
+    for (const id of minorOn ? ['major', 'natural', 'harmonic'] : ['major']) eachRoot(SCALES[id], r => [3, 4].forEach(size => diatonic(r, id, size).forEach((ch, i) => {
       if (ch && !omitted(ch.root)) out.push({ id: `dia:${id}:${size}:${noteId(r)}:${i + 1}`, cat, type: `dia:${id}:${size}`, rootKey: noteId(r), kind: 'chord',
         typeLabel: `Diatonic ${size === 3 ? 'triads' : '7ths'} in ${SCALES[id].short.toLowerCase()}`,
         prompt: `${ROMAN[i]} of ${noteName(r)} ${SCALES[id].short}`, task: `Name the diatonic ${size === 3 ? 'triad' : '7th chord'}`,
