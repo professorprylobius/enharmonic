@@ -1,5 +1,5 @@
 // Ear-training questions. Everything here is data: lists of {m: midi, t: start, d: length, v: level}.
-import { N, SCALES, CHORDS, practicalRoots, up, degree, noteName, chordName, pitchClass, intervalName, spell } from './theory.js';
+import { N, SCALES, CHORDS, practicalRoots, up, degree, noteName, chordName, pitchClass, intervalName, spell, omitted } from './theory.js';
 
 export const EAR_CATS = [
   { id: 'earInterval', group: 'Ear', short: 'Intervals', label: 'Intervals' },
@@ -13,8 +13,8 @@ const IVS = ['b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7', '8'];
 const ivLabel = t => t === '#4' ? 'Tritone' : t === '8' ? 'Octave' : cap(intervalName(t));
 const QUALS = ['maj', 'min', 'dim', 'aug', 'sus2', 'sus4', 'maj7', 'dom7', 'min7', 'min7b5', 'dim7', 'minMaj7'];
 const QUAL_LABEL = { maj: 'Major', min: 'Minor', dim: '°', aug: '+' };
-const MODES = ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'natural', 'locrian', 'harmonic', 'melodic', 'majPent', 'minPent', 'minBlues'];
-const MODE_LABEL = { major: 'Major / Ionian', natural: 'Minor / Aeolian', harmonic: 'Harmonic Minor', melodic: 'Melodic Minor', majPent: 'Major Pent', minPent: 'Minor Pent', minBlues: 'Minor Blues' };
+const MODES = ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'natural', 'locrian', 'harmonic', 'majPent', 'minPent', 'minBlues'];
+const MODE_LABEL = { major: 'Major / Ionian', natural: 'Minor / Aeolian', harmonic: 'Harmonic Minor', majPent: 'Major Pent', minPent: 'Minor Pent', minBlues: 'Minor Blues' };
 const INV = ['Root position', '1st inversion', '2nd inversion', '3rd inversion'];
 const INV_QUALS = ['maj', 'min', 'dom7', 'maj7', 'min7'];
 const P = s => s.split(' ').map(x => { const [deg, type] = x.split(':'); return { deg, type }; });
@@ -108,7 +108,8 @@ export function build(item, rnd = Math.random) {
       play: (mode, x = item.inv) => chordEvents(invert(ms, x), mode),
       reveal: `${chordName(r, item.x)}${item.inv ? ' over ' + noteName(ns[item.inv]) : ''}: ${names([...ns.slice(item.inv), ...ns.slice(0, item.inv)])}` };
   }
-  const prog = PROGS.find(p => p.id === item.x), key = pick((prog.minor ? 'A D G C F E B' : 'C G D A F Bb Eb Ab').split(' ').map(N));
+  const prog = PROGS.find(p => p.id === item.x), keys = (prog.minor ? 'A D G C F E B' : 'C G D A F Bb Eb Ab').split(' ').map(N);
+  const key = pick(keys.filter(k => !prog.ch.some(c => omitted(up(k, c.deg)))));
   return { ...base, task: 'Tonic chord first, then name the progression', choices: PROGS.map(p => ({ id: p.id, label: p.label })), answer: item.x,
     play: (mode, x = item.x) => progEvents(key, PROGS.find(p => p.id === x), mode),
     reveal: `In ${noteName(key)} ${prog.minor ? 'minor' : 'major'}: ${prog.ch.map(c => chordName(up(key, c.deg), c.type)).join('  ')}` };

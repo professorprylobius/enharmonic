@@ -40,9 +40,9 @@ export function choose(data, pools, recent, rnd = Math.random) {
   const items = all.filter(q => !block.has(q.id));
   return draw(items.length ? items : all, q => weight(data, q), rnd);
 }
-export function weakest(data, prefix, min, limit) {
+export function weakest(data, prefix, min, limit, keep = () => true) {
   return Object.entries(data.recs).filter(([k, r]) => k.startsWith(prefix) && r.n >= min && r.e > 0.3 && r.ok < r.n)
-    .sort((a, b) => b[1].e - a[1].e || b[1].last - a[1].last).slice(0, limit).map(([k, r]) => ({ key: k, ...r }));
+    .sort((a, b) => b[1].e - a[1].e || b[1].last - a[1].last).map(([k, r]) => ({ key: k, ...r })).filter(keep).slice(0, limit);
 }
 
 // ---------- backup ----------

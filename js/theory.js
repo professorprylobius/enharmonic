@@ -70,7 +70,6 @@ export const SCALES = {
   major:     { name: 'Major Scale', short: 'Major', toks: f('1 2 3 4 5 6 7'), key: 0 },
   natural:   { name: 'Natural Minor Scale', short: 'Minor', toks: f('1 2 b3 4 5 b6 b7'), key: -3 },
   harmonic:  { name: 'Harmonic Minor Scale', short: 'Harmonic Minor', toks: f('1 2 b3 4 5 b6 7'), key: -3 },
-  melodic:   { name: 'Melodic Minor Scale', short: 'Melodic Minor', toks: f('1 2 b3 4 5 6 7'), key: -3 },
   ionian:    { name: 'Ionian', short: 'Ionian', toks: f('1 2 3 4 5 6 7'), key: 0 },
   dorian:    { name: 'Dorian', short: 'Dorian', toks: f('1 2 b3 4 5 6 b7'), key: -2 },
   phrygian:  { name: 'Phrygian', short: 'Phrygian', toks: f('1 b2 b3 4 5 b6 b7'), key: -4 },
@@ -138,11 +137,13 @@ export function chordTypeOf(notes) {           // root-position notes -> chord t
 }
 
 // ---------- practical roots ----------
-// E#, B# and Fb are never roots. Natural roots always stay. A sharp or flat root stays when it
+// E#, B# and Fb are never roots. C# and Cb are left out of the quiz by choice. Natural roots always stay. A sharp or flat root stays when it
 // needs no double accidentals inside a real key (up to 7 sharps/flats), or when its one double
 // accidental is genuine because its key is simpler than the enharmonic twin's (G# harmonic minor, F#7#9).
-const ROOTS = 'C D E F G A B C# D# F# G# A# Db Eb Gb Ab Bb Cb'.split(' ').map(N);
-const TWIN = { 'C#': 'Db', 'D#': 'Eb', 'F#': 'Gb', 'G#': 'Ab', 'A#': 'Bb', Cb: 'B',
+const OMITTED = ['C#', 'Cb'];
+export const omitted = root => OMITTED.includes(noteId(root));
+const ROOTS = 'C D E F G A B D# F# G# A# Db Eb Gb Ab Bb'.split(' ').map(N);
+const TWIN = { 'D#': 'Eb', 'F#': 'Gb', 'G#': 'Ab', 'A#': 'Bb',
                Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#' };
 export function practicalRoots(def) {
   const doubles = r => spell(r, def.toks).filter(n => Math.abs(n.a) > 1).length;

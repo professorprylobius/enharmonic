@@ -1,6 +1,6 @@
 // Quiz categories and question pools for the spelling side.
 import { SCALES, CHORDS, practicalRoots, MAJOR_KEYS, noteName, noteId, fifths, up, down, N, chordName, degree, degText,
-         intervalName, ordinal, diatonic, between } from './theory.js';
+         intervalName, ordinal, diatonic, between, omitted } from './theory.js';
 
 // short = phone chip, label = Mac sidebar
 export const SPELL_CATS = [
@@ -8,7 +8,7 @@ export const SPELL_CATS = [
   { id: 'flats',    group: 'Core', short: 'Flats',   label: 'Flat key signatures' },
   { id: 'majScale', group: 'Core', short: 'Maj scale', label: 'Major scales' },
   { id: 'majChord', group: 'Core', short: 'Maj 7 Maj7', label: 'Major, 7, Maj7 chords', chords: ['maj', 'dom7', 'maj7'] },
-  { id: 'minor',    group: 'Scales and keys', short: 'Minor', label: 'Minor chords and scales', chords: ['min'], scales: ['natural', 'harmonic', 'melodic'] },
+  { id: 'minor',    group: 'Scales and keys', short: 'Minor', label: 'Minor chords and scales', chords: ['min'], scales: ['natural', 'harmonic'] },
   { id: 'modes',    group: 'Scales and keys', short: 'Modes', label: 'Modes', scales: ['ionian', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian', 'locrian'] },
   { id: 'pent',     group: 'Scales and keys', short: 'Pent/blues', label: 'Pentatonic and blues', scales: ['majPent', 'minPent', 'minBlues', 'majBlues'] },
   { id: 'relative', group: 'Scales and keys', short: 'Rel minor', label: 'Relative minors' },
@@ -59,7 +59,7 @@ const chordQ = (cat, id, r) => {
 export const INTERVALS = ['b2', '2', 'b3', '3', '4', '#4', 'b5', '5', '#5', 'b6', '6', 'bb7', 'b7', '7'];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const ivLabel = t => cap(intervalName(t));
-const IV_ROOTS = 'C G D A E B F# C# G# F Bb Eb Ab Db Gb'.split(' ').map(N);
+const IV_ROOTS = 'C G D A E B F# G# F Bb Eb Ab Db Gb'.split(' ').map(N);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
 export function pool(cat, on) {
@@ -77,13 +77,14 @@ export function pool(cat, on) {
   else if (cat === 'relative') {
     for (const r of MAJOR_KEYS) {
       const m = up(r, '6');
+      if (omitted(m)) continue;                 // E major: its relative minor is C# minor
       out.push({ id: `rel:min:${noteId(r)}`, cat, type: 'rel:min', typeLabel: 'Relative minors', rootKey: noteId(r), kind: 'note',
         prompt: `${noteName(r)} Major`, task: 'Name its relative minor', from: r, tok: '6', dir: 1 });
       out.push({ id: `rel:maj:${noteId(m)}`, cat, type: 'rel:maj', typeLabel: 'Relative majors', rootKey: noteId(m), kind: 'note',
         prompt: `${noteName(m)} Minor`, task: 'Name its relative major', from: m, tok: 'b3', dir: 1 });
     }
   } else if (cat === 'degrees') {
-    const want = { major: [2, 3, 4, 5, 6, 7], natural: [2, 3, 4, 5, 6, 7], harmonic: [6, 7], melodic: [6, 7] };
+    const want = { major: [2, 3, 4, 5, 6, 7], natural: [2, 3, 4, 5, 6, 7], harmonic: [6, 7] };
     for (const [id, ds] of Object.entries(want)) eachRoot(SCALES[id], r => ds.forEach(d => out.push({
       id: `deg:${id}:${noteId(r)}:${d}`, cat, type: 'deg:' + id, typeLabel: `Degrees of ${SCALES[id].short.toLowerCase()} scales`, rootKey: noteId(r), kind: 'note',
       prompt: `${d} of ${noteName(r)} ${SCALES[id].short}`, task: 'Name the note', from: r, tok: SCALES[id].toks[d - 1], dir: 1 })));
@@ -104,7 +105,7 @@ export function pool(cat, on) {
     }
   } else if (cat === 'diatonic') {
     for (const id of ['major', 'natural', 'harmonic']) eachRoot(SCALES[id], r => [3, 4].forEach(size => diatonic(r, id, size).forEach((ch, i) => {
-      if (ch) out.push({ id: `dia:${id}:${size}:${noteId(r)}:${i + 1}`, cat, type: `dia:${id}:${size}`, rootKey: noteId(r), kind: 'chord',
+      if (ch && !omitted(ch.root)) out.push({ id: `dia:${id}:${size}:${noteId(r)}:${i + 1}`, cat, type: `dia:${id}:${size}`, rootKey: noteId(r), kind: 'chord',
         typeLabel: `Diatonic ${size === 3 ? 'triads' : '7ths'} in ${SCALES[id].short.toLowerCase()}`,
         prompt: `${ROMAN[i]} of ${noteName(r)} ${SCALES[id].short}`, task: `Name the diatonic ${size === 3 ? 'triad' : '7th chord'}`,
         root: ch.root, type_: ch.type, qualities: size === 3 ? ['maj', 'min', 'dim', 'aug'] : ['maj7', 'dom7', 'min7', 'min7b5', 'dim7', 'minMaj7'] });

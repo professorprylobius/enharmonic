@@ -164,7 +164,7 @@ function spellQuestion(s) {
   } else s.notes.forEach((n, i) => e.append(chip(noteName(n), marks[i], q.named && i === 0 && (s.notes.length === 1 || s.notes[1] && s.notes[1].l === n.l))));
   if (!s.result) e.append(h('span', { className: 'caret' }));
   out.push(e);
-  if (!s.result) out.push(h('p', { className: 'kbd' }, q.kind === 'chord' ? 'Type it: Eb-7b5, C#maj7, Dm9, G°7 (or Go7). Enter to check.'
+  if (!s.result) out.push(h('p', { className: 'kbd' }, q.kind === 'chord' ? 'Type it: Eb-7b5, F#maj7, Dm9, G°7 (or Go7). Enter to check.'
     : q.kind === 'note' ? 'Type it: Eb, F#, Bbb. Enter to check.' : 'Type it: Eb G Bb D. Put a space before a B note, or press Shift-B. Enter to check.'));
   return out;
 }
@@ -217,11 +217,20 @@ function resultPad(s) {
 }
 
 // ---------- progress and backup ----------
+// Old answers to questions the quiz no longer asks stay in the history but are not listed as weak spots.
+let live = null;
+function askable(r) {
+  if (!live) {
+    const cats = SPELL_CATS.map(c => c.id), items = [...cats.flatMap(id => pool(id, cats)), ...EAR_CATS.flatMap(c => earPool(c.id))];
+    live = new Set(items.flatMap(q => S.keysOf(q).map(([k]) => k)));
+  }
+  return live.has(r.key);
+}
 function renderProgress() {
   const days = Object.values(data.days), sum = k => days.reduce((a, d) => a + d[k], 0), n = sum('n');
   const list = (title, rows) => rows.length ? h('section', {}, h('h3', {}, title), h('div', { className: 'weak' }, rows.flatMap(r => [h('span', {}, r.label.replace(/^([A-G])([b#]+)$/, (_, l, a) => l + accText(a[0] === 'b' ? -a.length : a.length))), h('span', {}, `${r.ok} of ${r.n} right`)]))) : null;
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: e => importFile(e.target.files[0]) });
-  const weak = [list('Questions to work on', S.weakest(data, 'q:', 1, 8)), list('Types to work on', S.weakest(data, 't:', 3, 5)), list('Roots to work on', S.weakest(data, 'r:', 4, 5))].filter(Boolean);
+  const weak = [list('Questions to work on', S.weakest(data, 'q:', 1, 8, askable)), list('Types to work on', S.weakest(data, 't:', 3, 5, askable)), list('Roots to work on', S.weakest(data, 'r:', 4, 5, askable))].filter(Boolean);
   $('quiz').replaceChildren(h('div', { className: 'progress' },
     h('section', {}, h('h3', {}, n ? `${sum('ok')} of ${n} right over ${days.length} ${days.length === 1 ? 'day' : 'days'}` : 'No answers yet'),
       h('p', {}, n ? 'Weak spots are asked more often until you get them right.' : 'Answer some questions and your weak spots will show up here.')), ...weak,
